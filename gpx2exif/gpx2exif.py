@@ -437,11 +437,8 @@ def gpx2exif(
                 except pytz.UnknownTimeZoneError as ex:
                     raise click.UsageError(f"Unknown timezone: {tz}") from ex
 
-            gpx_start_time = gpx_segments[0].iloc[0].name.replace(tzinfo=None)
-            gpx_end_time = gpx_segments[-1].iloc[-1].name.replace(tzinfo=None)
-
-            start_offset = tz.utcoffset(gpx_start_time)
-            end_offset = tz.utcoffset(gpx_end_time)
+            start_offset = gpx_segments[0].index[0].tz_convert(tz).utcoffset()
+            end_offset = gpx_segments[-1].index[-1].tz_convert(tz).utcoffset()
 
             if start_offset != end_offset:
                 logger.warning(
